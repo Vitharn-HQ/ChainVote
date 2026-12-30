@@ -1,3 +1,5 @@
+> **Audit note:** This is a concept/prototype description; the current implementation uses synthetic/local demonstration data. Local fictitious voting; no identity verification, real election, or blockchain guarantees. See [LABS_AUDIT.md](LABS_AUDIT.md) for verified scope.
+
 # ChainVote - Transparent Local Governance Voting System
 
 ## Overview

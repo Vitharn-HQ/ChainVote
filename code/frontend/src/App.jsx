@@ -22,7 +22,7 @@ function App() {
   }, [])
 
   const handleVote = (proposalId) => {
-    if (!hasVoted[proposalId]) {
+    if (!hasVoted[proposalId] && proposals.some(p => p.id === proposalId && p.status === 'active')) {
       setProposals(prev => prev.map(p => 
         p.id === proposalId ? { ...p, votes: p.votes + 1 } : p
       ))
@@ -44,6 +44,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900/20 to-slate-900 p-8">
+      <div className="demo-notice" role="status" aria-live="polite"><strong>Local demo · synthetic data.</strong> Local fictitious voting; no identity verification, real election, or blockchain guarantees.</div>
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -175,7 +176,7 @@ function App() {
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         onClick={() => handleVote(proposal.id)}
-                        disabled={hasVoted[proposal.id]}
+                        disabled={hasVoted[proposal.id] || proposal.status !== 'active'}
                         className={`mt-3 w-full py-2 rounded-xl font-semibold transition-all ${
                           hasVoted[proposal.id] 
                             ? 'bg-green-500/20 text-green-400 cursor-default' 

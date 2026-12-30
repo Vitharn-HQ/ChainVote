@@ -7,10 +7,17 @@ from datetime import datetime
 
 app = FastAPI(title="ChainVote API", version="1.0.0")
 
+@app.middleware("http")
+async def mark_demo(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Vitharn-Demo"] = "synthetic"
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:4173", "http://localhost:4173"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -38,7 +45,7 @@ class BlockchainRecord(BaseModel):
 
 @app.get("/")
 async def root():
-    return {"message": "ChainVote API - Transparent Governance Voting", "version": "1.0.0"}
+    return {"message": "ChainVote API - Transparent Governance Voting (synthetic demo)", "version": "1.0.0"}
 
 @app.get("/health")
 async def health():
@@ -76,8 +83,11 @@ async def create_proposal(proposal: dict):
 
 @app.post("/api/vote")
 async def cast_vote(vote: Vote):
+    proposal = await get_proposal(vote.proposal_id)
+    if proposal["status"] != "active":
+        raise HTTPException(status_code=409, detail="Sample proposal is closed")
     return {
-        "message": "Vote cast successfully",
+        "message": "Demo vote only; no real ballot",
         "vote_hash": vote.vote_hash,
         "block_height": random.randint(10000, 20000),
         "timestamp": datetime.now().isoformat()
@@ -88,7 +98,7 @@ async def get_blockchain_records():
     records = []
     for i in range(10):
         records.append(BlockchainRecord(
-            block_hash=f"0x{random.randint(0, 1e64):064x}",
+            block_hash=f"0x{random.getrandbits(256):064x}",
             proposal_id=random.randint(1, 4),
             vote_count=random.randint(100, 1000),
             timestamp=datetime.now().isoformat()
@@ -107,13 +117,15 @@ async def get_analytics():
 
 @app.get("/api/proposals/{proposal_id}/verify")
 async def verify_proposal(proposal_id: int):
+    await get_proposal(proposal_id)
     return {
         "proposal_id": proposal_id,
-        "verified": True,
-        "blockchain_hash": f"0x{random.randint(0, 1e64):064x}",
+        "verified": False,
+        "simulation": True,
+        "blockchain_hash": f"0x{random.getrandbits(256):064x}",
         "verification_timestamp": datetime.now().isoformat()
     }
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8000)
